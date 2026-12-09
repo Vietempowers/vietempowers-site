@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counselor Resource Center</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.png" type="image/png">
+<style>
+/* VOICE everyday work tool for contracted counselors: calm, plain, quick to scan
+   IDEA a transit line map: seven stations from first contact to the monthly report
+   PICTURE the route itself, drawn large; each station opens its folder below
+   COLOUR white ground, ink #121212, slate #2e6f8e line, red #e3120b for the station you are on and for warnings, pale #e3ecf0 panels; night #10191e
+   TYPE Source Serif 4 600 for headings, Inter for text
+   LAYOUT laptop: title, route full width, start-here steps beside situations; phone: title, vertical route, steps, situations, folders */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mut:light-dark(#566068,#a3b3bc);--sl:light-dark(#2e6f8e,#71b6d6);--red:light-dark(#e3120b,#ff5d52);--pn:light-dark(#e3ecf0,#17252d);--ln:light-dark(#cdd7dc,#2b3c46);--card:light-dark(#fff,#132129)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sl)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:26px}h3{font-size:19px}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:12px}
+.lede{color:var(--mut);max-width:68ch;margin:10px 0 0}
+.route{position:relative;margin-top:22px;height:150px}
+.route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.st{cursor:pointer}
+.st circle{transition:r .2s}
+.st:focus{outline:none}.st:focus-visible circle.ring{stroke:var(--ink);stroke-width:3}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,3vw,40px);align-items:start}
+.steps{list-style:none;padding:0;margin:12px 0 0;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--ln);padding:12px 0}
+.steps input{width:22px;height:22px;margin-top:2px;accent-color:var(--sl);flex:none}
+.steps label{cursor:pointer}
+.steps .done label{color:var(--mut);text-decoration:line-through}
+.prog{font-size:14px;color:var(--mut);margin-top:8px}
+.sit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:12px}
+.card{background:var(--pn);padding:14px 16px;border-top:3px solid var(--sl)}
+.card.warn{border-top-color:var(--red)}
+.card h3{font-size:17px;font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:0}
+.card p{margin:6px 0 8px;font-size:15px}
+.card a{font-size:14px;font-weight:600;text-decoration:none;display:inline-block;margin-right:10px}
+.panel{background:var(--pn)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+.tools input{flex:1 1 280px;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink)}
+.tools span{font-size:14px;color:var(--mut)}
+.stn{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;border-top:1px solid var(--ln);padding:24px 0}
+.badge{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--sl);color:#fff;font-family:"Source Serif 4",Georgia,serif;font-size:24px;font-weight:600}
+.stn.on .badge{background:var(--red)}
+.stn p.sum{margin:6px 0 10px;max-width:75ch}
+.flink{font-size:14px;font-weight:600}
+ul.files{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 28px}
+ul.files li{border-top:1px solid var(--ln);padding:9px 0}
+ul.files a,ul.files b{font-weight:600;text-decoration:none;overflow-wrap:anywhere;font-size:15px}
+ul.files small{display:block;color:var(--mut);font-size:13px}
+ul.files p{margin:2px 0 0;font-size:14px}
+.empty{color:var(--mut);padding:10px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.who{list-style:none;padding:0;margin:12px 0 0}
+.who li{border-top:1px solid var(--ln);padding:10px 0}
+.who b{display:block}
+.rules{margin:12px 0 0;padding-left:20px}
+.rules li{margin:0 0 8px}
+.note{font-size:14px;color:var(--mut)}
+:focus-visible{outline:2px solid var(--sl);outline-offset:2px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.route{height:auto}}
+@media(max-width:600px){.stn{grid-template-columns:44px minmax(0,1fr);gap:12px}.badge{width:40px;height:40px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.st circle{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="tab">Vietgroup Empowers · STOP/VAWA counselors</div>
+<h1>Counselor Resource Center</h1>
+<p class="lede">Everything you need, from a survivor's first contact to your monthly report. All materials are approved by Theresa Tran, Executive Director.</p>
+<div class="route" id="route" role="navigation" aria-label="Seven steps of counselor work"><svg id="routeSvg" role="img" aria-label="Route map of the seven counselor folders"></svg></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap grid">
+<div id="start">
+<h2>Start here</h2>
+<ol class="steps" id="steps">
+<li><input type="checkbox" id="s1"><label for="s1">Read the <a target="_blank" rel="noopener" href="https://drive.google.com/file/d/1QGqw-jdSQ3kMePO_aP1wchtAtpV9_qp4/view">STOP/VAWA grant introduction</a>.</label></li>
+<li><input type="checkbox" id="s2"><label for="s2">Read the <a href="#f01">one-page counselor workflow</a> and the rest of Folder 01.</label></li>
+<li><input type="checkbox" id="s3"><label for="s3">Finish the <a href="#f02">required training</a> and get your supervisor's sign-off.</label></li>
+<li><input type="checkbox" id="s4"><label for="s4">Confirm your system access and MFA are set up.</label></li>
+<li><input type="checkbox" id="s5"><label for="s5">Practice with the fictional scenarios in Folders 04–07.</label></li>
+</ol>
+<p class="prog" id="prog"></p>
+</div>
+<div id="situations">
+<h2>When this happens</h2>
+<div class="sit">
+<div class="card"><h3>A survivor contacts me</h3><p>Check safety and a safe way to contact them first. Then explain confidentiality and do intake.</p><a href="#f01">Workflow</a><a href="#f04">Intake forms</a></div>
+<div class="card warn"><h3>They need a motel or money</h3><p>Never promise payment. You complete the request, Theresa decides, Linh releases payment.</p><a href="#f06">EFA &amp; shelter</a></div>
+<div class="card"><h3>Someone asks for their information</h3><p>Share only if the survivor chooses: one Form 2 per recipient and purpose. Form 3 stops it.</p><a href="#f04">Forms 2 and 3</a></div>
+<div class="card warn"><h3>Something was shared by mistake</h3><p>Tell Theresa or Linh right away. Don't try to fix it quietly.</p><a href="#f01">Confidentiality guide</a></div>
+<div class="card"><h3>I'm writing a case note</h3><p>Coded Client ID only, facts not opinions, only what the service needs.</p><a href="#f05">Documentation</a></div>
+<div class="card"><h3>It's the end of the month</h3><p>Check Tracker 2, complete the checklist, send your report to your supervisor, never to PCCD.</p><a href="#f07">Monthly reporting</a></div>
+</div>
+</div>
+</div></section>
+
+<section class="band panel" id="folders"><div class="wrap">
+<h2>Your seven folders</h2>
+<div class="tools"><input id="q" type="search" placeholder="Search files, for example: release, motel, case note" aria-label="Search files"><span id="count"></span></div>
+<div id="list"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div id="contacts"><h2>Who to ask</h2>
+<ul class="who">
+<li><b>Theresa Tran, Executive Director</b>Your supervisor. Approves emergency financial assistance and handles PCCD reporting.</li>
+<li><b>Linh Ngo</b>Your supervisor. Releases payments after Theresa approves them.</li>
+<li><b>Systems administrator</b>Sets up and removes system access and handles technical questions (named in the Orientation Guide).</li>
+</ul></div>
+<div id="rules"><h2>Five rules that never change</h2>
+<ol class="rules">
+<li>Safety first. Paperwork never delays an emergency response.</li>
+<li>No survivor names, addresses, phone numbers or stories in shared files. Use the coded Client ID.</li>
+<li>Never promise money, housing or confidentiality beyond what the law allows.</li>
+<li>Share information only with a signed, specific release, or when the law requires it.</li>
+<li>When unsure, ask Theresa or Linh before acting.</li>
+</ol></div>
+</div></section>
+
+<footer class="band panel"><div class="wrap note">File links open the shared Google Drive copy. This page lists files only and holds no client information. Supervisor answer keys and management records are kept separately. Your checklist ticks are saved only in this browser.</div></footer>
+
+<script id="data" type="application/json">[{"num": "00", "name": "Start here", "summary": "The starting point for every new counselor: this index and a short introduction to the STOP/VAWA grant.", "folder": "", "files": [{"n": "Vietgroup_STOP_VAWA_Grant_Introduction_CORRECTED.pdf", "sub": "", "s": "Training introduction to STOP/VAWA grant #47281: who the program serves, what STOP funds, and how the seven counselor folders fit together. Read first.", "id": "1QGqw-jdSQ3kMePO_aP1wchtAtpV9_qp4"}]}, {"num": "01", "name": "Onboarding & Counselor Orientation", "summary": "What a new counselor needs in the first weeks: the one-page program workflow, role and responsibilities, how onboarding works, confidentiality and system-access rules, and a first-month checklist. Supervisors are Theresa Tran and Linh Ngo; Sy Tran handles system access.", "folder": "1265ns6aQLfb5YilmN8Jdag6DTCVuM4x3", "files": [{"n": "00_Counselor_Orientation_Guide.docx", "sub": "", "s": "Service approach (survivor-centered, trauma-informed, language-accessible), who to contact for supervision, systems and policy questions.", "id": "1oY73qa02Ta2vmOfp3HXpDBtR97_ATGqR"}, {"n": "00_START_HERE_Folder_Roadmap.pdf", "sub": "", "s": "Visual map of the seven folders, from orientation and training to intake, documentation, emergency help and monthly reporting.", "id": "1m2PPh6PBmh0InLc7dFtwqykr5qKbk3Rz"}, {"n": "01_OPEN_FIRST_Counselor_Workflow.docx", "sub": "", "s": "One-page workflow for every survivor contact: safety and safe contact, intake, service and documentation, urgent help, monthly reporting.", "id": "1qpmdWt-OAIwJtfaEoYdvNjHZYNK-Gp_H"}, {"n": "02_Role_and_Responsibilities_Quick_Reference.docx", "sub": "", "s": "Daily duties and limits: only assigned services, explain confidentiality, coded IDs in Tracker 2, timely documentation, use of consent forms.", "id": "16Oz5uSbrVqLhbDz6StgbyOV7yMajBKYk"}, {"n": "03_Onboarding_Roadmap.docx", "sub": "", "s": "Four onboarding stages: management paperwork (contract, NDA), training, access setup, and supervised start.", "id": "1tVwW_n8Vp_OUXn1iNbaiiekbhvVTr5i9"}, {"n": "04_Confidentiality_and_System_Access_Quick_Guide.docx", "sub": "", "s": "How to protect survivor information: approved systems only, no identifying data in shared files, restricted identity key, MFA, no shared passwords.", "id": "18VmJuf3yGfqrXHIiBrkeunJIcKoRLTYX"}, {"n": "05_First_Month_Counselor_Checklist.docx", "sub": "", "s": "Checklist the counselor and supervisor complete before and during the first month of independent work.", "id": "1CW33JXMYgkPIMkJOnHe7MFx-32tqSJCM"}]}, {"num": "02", "name": "Required Training & Certifications", "summary": "The training plan: what to learn and in what order, the topic list based on the PCCD standards, where to find courses, how completion is recorded, and the sign-off that a counselor is ready to work independently. Certificates belong in restricted personnel files, not here.", "folder": "1vPXSSH2GkCHefyEj5mqPHjN_2A2T6fYR", "files": [{"n": "00_READ_ME_Training_Folder_Guide.docx", "sub": "", "s": "Explains what is in the training folder and where individual training records must be kept.", "id": "12nKJSI_njm_83HuF-AiBy-qCphl_DCQ2"}, {"n": "01_Counselor_Training_Roadmap.docx", "sub": "", "s": "Phased training order: what must be done before any access to survivor data, before supervised contact, and before independent work.", "id": "1EBO42sFbvmcyZNuBa5qJSPosKDrO--f1"}, {"n": "02_Training_Topics_and_Requirements_Matrix.docx", "sub": "", "s": "Training topics drawn from the 32-hour standards list (advocacy, confidentiality, crisis intervention and more), with verification status.", "id": "1Rp7la_CXA1BBHsKnekQjuFBuVtkDIvI_"}, {"n": "03_Training_Resources_and_Verification_Guide.docx", "sub": "", "s": "Links to PCCD victim services, the Consolidated Victim Service Program Standards and other training sources supervisors can use.", "id": "1_Am0ltouvToyx2oNBe7lJxeyA8VPWcT7"}, {"n": "04_Counselor_Training_Completion_Worksheet.docx", "sub": "", "s": "Blank worksheet to log each training (title, provider, date, hours); one copy per counselor, kept in the restricted training file.", "id": "1LxLFMzJKmItFTUyzMIdFh1-keiVm37Yv"}, {"n": "05_Competency_and_Readiness_Signoff.docx", "sub": "", "s": "Supervisor sign-off confirming the counselor has shown competence in confidentiality, intake, crisis response, documentation and referrals.", "id": "1P_GW2TGkPVqbBy4qjq5SDj0C-Rwzl9F1"}, {"n": "06_Training_Lead_Special_Assignment_Guide.docx", "sub": "", "s": "Optional guide for a counselor assigned to develop or deliver training: how the assignment is authorized, scoped and paid.", "id": "1AnFTFEKl_s59YgsEAi2LR7De_2RGCqmc"}, {"n": "Vietgroup_Counselor_Training_Scenarios_With_Policy_References.pdf", "sub": "", "s": "Illustrated practice scenarios (first contact, safety, EFA requests and others) with the policy section that applies to each.", "id": "1bGG1Ng6HJfPnB1rmO70GVOfnKft9Rebe"}]}, {"num": "03", "name": "Policies & Procedures", "summary": "How the 35-section policy manual turns into daily practice: daily operating procedures, how to answer common survivor questions and when to escalate, a slide training, a knowledge check, and a 35-policy self-study with a quick reference for each section.", "folder": "1oCQBxsEd-dC3zxx2BsYTiH5K6ChWrl56", "files": [{"n": "00_Folder_03_Index_and_Use_Guide.docx", "sub": "", "s": "Reading order for this folder and a reminder that these guides summarize, but do not replace, the full 35-section manual.", "id": "1aprOx73VirKoY7PZYA7klw1AhSvSZsNi"}, {"n": "01_Counselor_Daily_Operating_Procedures.docx", "sub": "", "s": "Step-by-step practice for first contact, service delivery, documentation, referrals, EFA requests and closing the day.", "id": "1ydk2lgwRVrFt3znrhru6UfF994_nMK6s"}, {"n": "02_Questions_Decisions_and_Escalation_Guide.docx", "sub": "", "s": "Model answers to common survivor questions (\"Will you tell anyone?\", \"Can you pay for my hotel?\") and when to bring in a supervisor.", "id": "1kDCnlgNW6A0pI554NCtXfV3VPCzKsgG2"}, {"n": "04_Counselor_Operating_Procedures_QA_Training.pptx", "sub": "", "s": "26-slide training: who does what (Theresa, Linh, Sy, Teka), handling a first contact, answering questions without unauthorized promises.", "id": "1jLyjmO5eom1gfEHX6wv7UG03AGL-NRl4"}, {"n": "05_Knowledge_Check_Questions.docx", "sub": "", "s": "Eight-question knowledge check for counselors (answers are in Folder 98).", "id": ""}, {"n": "1_Read_Me_Approval_and_Training_Guide.docx", "sub": "Folder 03 Policy Training  v1 0", "s": "Notes for using the 35-policy training add-on and how it relates to the approved manual.", "id": "14TKOViLXi3Qxj1U_hlccm0CfHyL2OFu9"}, {"n": "2_35_Policy_Situation_Quick_Reference.docx", "sub": "Folder 03 Policy Training  v1 0", "s": "One situation and the matching policy for each of the 35 sections, as a desk reference.", "id": "1h-0IVOIHR6BeiB14BFeKnFY9z8KWRETr"}, {"n": "Vietgroup_35_Policies_pdf.pdf", "sub": "Folder 03 Policy Training  v1 0", "s": "Illustrated self-study explaining why Vietgroup has 35 policy sections, with a scenario and self-check for each.", "id": "1Ach2C9vTB5P7xYVSOILAxkNFdE7CIIvz"}]}, {"num": "04", "name": "Intake, EFA Forms & Workflow", "summary": "Everything for the first meeting with a survivor: the intake workflow, which form to use when, how to fill in and file forms securely, the intake and assessment worksheet, the confidentiality notice (Form 1), release and revocation of information (Forms 2 and 3), and the counselor's part of an EFA request.", "folder": "1XJF9-hqNMPI6Oa4b1otKTEfrkuBwRQZH", "files": [{"n": "00_READ_FIRST_Counselor_Workflow.docx", "sub": "00 START HERE", "s": "One-page forms workflow from first contact to intake, service decision, consent when needed, and secure filing.", "id": "1xQsoMarH6myzQtQKjLtgvT3DWpqXHUV4"}, {"n": "01_First_Contact_and_Intake_Workflow.docx", "sub": "00 START HERE", "s": "Detailed intake steps: safe communication, explaining confidentiality, crisis response first, gathering only needed information.", "id": "1w7O8Q-kLFzPPv9yS_-l1r4sMTOfk4Yhf"}, {"n": "02_Forms_Inventory_and_Access.docx", "sub": "00 START HERE", "s": "List of the forms in this folder, their sources and who may access them.", "id": "1NII8Fuea9rodN1YcUr4_cvQ1uTmuKVcO"}, {"n": "03_Client_Forms_Decision_Guide.docx", "sub": "00 START HERE", "s": "Decision guide for which form applies at intake, for a specific disclosure, a revocation or an EFA request.", "id": "1_turKwIsJPhc6gzazLqVTmj0cdHENlUK"}, {"n": "04_Form_Completion_and_Secure_Filing_Checklist.docx", "sub": "00 START HERE", "s": "Checklist before, during and after completing a client form, including where completed forms must be stored.", "id": "1AsWvtwLOPVDYrAgdU-8iimQlSrYGHW8O"}, {"n": "Vietgroup_EFA_Quick_Use_Roadmap_2026-09-28.docx", "sub": "00 START HERE", "s": "Desk reference for an EFA request: counselor completes the request, Theresa decides, Linh releases payment, audit reconciles.", "id": "1EwHit-zY-M7pVNtAsdeXbdalZgPn3nu7"}, {"n": "02_Intake_Initial_Assessment_Worksheet.docx", "sub": "01 INTAKE AND CLIENT NOTICES", "s": "Initial intake and assessment worksheet: coded ID, safe contact, language and accessibility needs, services requested, safety screening. (Approved; formerly marked DRAFT.)", "id": "1mrJKN0H7kQisayEl6H_NXD22xQF01OMk"}, {"n": "Vietgroup_EFA_Form_1_Confidentiality_Notice_2026-09-28.docx", "sub": "01 INTAKE AND CLIENT NOTICES", "s": "Form 1: confidentiality notice explained to the survivor in their language; signature optional; does not authorize any release.", "id": "1O31pURT43wlzH9qoLkPKo5NeFRhhR801"}, {"n": "Vietgroup_EFA_Form_2_Specific_Release_of_Information_2026-09-28.docx", "sub": "02 CONSENT AND RELEASE", "s": "Form 2: written, specific, time-limited release, one per recipient and purpose; no blanket releases.", "id": "1r4MxQZD13eD9goIa3UB_10wxbKsWKspz"}, {"n": "Vietgroup_EFA_Form_3_Revocation_of_Release_2026-09-28.docx", "sub": "02 CONSENT AND RELEASE", "s": "Form 3: survivor's written revocation of a Form 2 release; disclosures stop on receipt.", "id": "1X7l_LPa5XOVA79l6oBEwYL8jgMcVBAWA"}, {"n": "EFA_Request_Record_COUNSELOR_PORTION_Source_Extract.docx", "sub": "03 EFA COUNSELOR REQUEST", "s": "Counselor's portion of the EFA Request and Decision Record; approval and payment parts stay in the restricted master record.", "id": "1qQkpjRAYzqp24G2u4aqa1yZFvKKyojW5"}, {"n": "05_Fictional_Intake_Scenarios_and_Knowledge_Check.docx", "sub": "04 PRACTICE AND REFERENCE", "s": "Fictional intake scenarios (unsafe phone, referral without consent and others) with facilitator notes.", "id": "1wgm3tUZCNZ4ion-lttETWz547V0TqWGI"}, {"n": "Vietgroup_EFA_Forms_How_To_Use_2026-09-28.docx", "sub": "04 PRACTICE AND REFERENCE", "s": "Instructions for Forms 1–3 alongside the intake and EFA record; not every survivor needs all three forms.", "id": "1YHtrPb-bQvf0Mf01HbL2epFsLX97fZqX"}]}, {"num": "05", "name": "Client Services & Case Documentation", "summary": "How counselors document services: the daily documentation workflow, case note standard, Tracker 2 field guide, referrals, follow-up and closure, practice scenarios, and why Vietgroup keeps identity, services and payments in three separate trackers.", "folder": "1i5vOoTRykfznahDqDkGZp_VhGWj_aQj_", "files": [{"n": "00_Folder_05_Map_and_Workflow.docx", "sub": "00 START HERE", "s": "Map of this folder and the order to use its guides.", "id": "1AuaC2DHA7OhB9SFLry3RzxBGHyM9SC3s"}, {"n": "01_Daily_Documentation_Workflow.docx", "sub": "00 START HERE", "s": "Steps from contact to verified record: safety, whether a record is needed, coded entry, case note, follow-up.", "id": "1buUbUdPlE12ohfNWTBfF4ITYJA4PUs6G"}, {"n": "02_Case_Note_Standard_and_Template.docx", "sub": "01 CASE NOTES AND SERVICE ENTRIES", "s": "Minimum case note content and a blank template: objective, coded and limited to what the service requires.", "id": "1Qdg6apu-CDtW8D7AK1l1QZ9eiC73QELp"}, {"n": "03_Tracker_2_Field_by_Field_Guide.docx", "sub": "02 TRACKER 2 INSTRUCTIONS", "s": "Explains every field in Tracker 2 (clients, services, referrals tabs) and how to fill it.", "id": "1q1W2my8ZTDWFnw2y7nB4WqaFAjWpiCkl"}, {"n": "04_Referral_Followup_Closure_Guide.docx", "sub": "03 REFERRALS FOLLOWUP AND CLOSURE", "s": "How to make referrals with consent, plan safe follow-up and close a case.", "id": "1rxyzwOQYZ83cEnI2bjLJGgG-wBWRlJO2"}, {"n": "05_Fictional_Scenarios_Knowledge_Check.docx", "sub": "04 PRACTICE AND REFERENCE", "s": "Practice scenarios on documentation (repeat contacts, double counting) with discussion points.", "id": "13ErrMTbOo8Dp-21PJQgmGrDrj51CwZRl"}, {"n": "REFERENCE_Tracker_2_Read_Only.pdf", "sub": "04 PRACTICE AND REFERENCE", "s": "Training copy listing Tracker 2 fields and why each matters; contains no real records.", "id": "1Ln4tzA0Zg0ZwyPmuQNfi16W91ftipdWt"}, {"n": "Vietgroup_Three_File_Tracking_Explanation_2026-09-28.docx", "sub": "05 Tracking Templates and Migration", "s": "Why identity, service activity and financial assistance are kept in three separate trackers linked by one Client ID.", "id": "1bf5E2LwMnfY5SzG4XXoKgdgXCTCq3Zzy"}, {"n": "Vietgroup_Tracker_Import_and_Migration_Counselor_Training.pdf", "sub": "05 Tracking Templates and Migration", "s": "Training on moving verified records from the old VAWA cases workbook into Trackers 1, 2 and 3 without exposing identities.", "id": "1NmHBICx0hdZtNvXYvY4-tAdaPSnKuPwn"}]}, {"num": "06", "name": "Emergency Financial Assistance, Shelter & Referrals", "summary": "What to do when a survivor needs urgent help: a decision workflow, which form to use, the full EFA counselor package, shelter and housing steps, VCAP and community referrals, practice scenarios, and reference copies of policy Sections 13 (VCAP) and 14 (Shelter & Housing). Theresa approves EFA; Linh releases payment.", "folder": "1gEdzHvEbobaVcp_kiOe8sl3hQD5kWneF", "files": [{"n": "00_Folder_06_Map_and_Read_First.docx", "sub": "00 START HERE", "s": "Purpose of this folder and how it connects to Folders 04 and 05.", "id": "1Riu1cYAFTnBFG9GYSlxS_LG5UqTEu8le"}, {"n": "01_One_Page_Decision_Workflow.docx", "sub": "00 START HERE", "s": "One-page path: immediate safety, needs and choice, options, request, approval, follow-up. Never promise money or housing before approval.", "id": "1ynNzZl-T-M7k14abMzDD-0BLRQYzzrUN"}, {"n": "02_Which_Form_When.docx", "sub": "00 START HERE", "s": "Quick form selection for intake, outside disclosure, revocation and EFA requests.", "id": "12Fb1kCbfZ8sow-Iq9qrOwr0m5DrDIS8q"}, {"n": "REFERENCE_Vietgroup_EFA_Counselor_Package_2026-09-28.docx", "sub": "01 EFA Counselor Forms", "s": "Complete EFA counselor package: eligible needs, the request record, documentation and approval and payment roles.", "id": "1Sp9kHvz6AyHO9VSDgtC4t3Wvn170nZGz"}, {"n": "01_Shelter_Housing_Quick_Guide.docx", "sub": "02 Emergency Shelter", "s": "Shelter and housing steps: safety first, protect shelter locations, confirm authorization before committing resources.", "id": "1elU1SM3KzrOXYLmCTF1x2PRlLdc2_vGW"}, {"n": "01_VCAP_Referral_Quick_Guide.docx", "sub": "03 VCAP and Referrals", "s": "How to explain Pennsylvania's Victims Compensation Assistance Program and make community referrals without promising outcomes.", "id": "1ylw1lVtm_U5KrXgR6NfFy3OJ7_l2Z_OH"}, {"n": "01_Fictional_Scenarios_and_Knowledge_Check.docx", "sub": "04 Practice and References", "s": "Five practice scenarios (emergency motel, security deposit and others) with expected answers.", "id": "1Tf2Ti-FuhF6DdXbbbzwpuBuoE3VyQzm5"}, {"n": "REFERENCE_Vietgroup_Section_13_Victims_Compensation_Assistance_2026-09-28.docx", "sub": "04 Practice and References", "s": "Reference copy of policy Section 13, Victims Compensation Assistance (VCAP).", "id": "1d4XXrpqMwrlTp2Xm6qADzcSHLMSu4EI9"}, {"n": "REFERENCE_Vietgroup_Section_14_Emergency_Shelter_Housing_Assistance_2026-09-28.docx", "sub": "04 Practice and References", "s": "Reference copy of policy Section 14, Emergency Shelter and Housing Assistance.", "id": "1uk_YMVmca6PkEeLzaRZMXYOSSDpHj2EL"}]}, {"num": "07", "name": "Monthly Reporting & Accountabilities", "summary": "How counselors turn Tracker 2 entries into an accurate monthly report: step-by-step process, month-end checklist, correcting errors, questions and escalation, practice, a slide training, and the approved monthly report workbook and SOP. Counselors report to Theresa or Linh, never directly to PCCD.", "folder": "1AgPrUxU9cy-7Kg_XE7AByug-Upn5rrC_", "files": [{"n": "00_START_HERE_Folder_07_Map.docx", "sub": "", "s": "Order in which to use the files in this folder.", "id": "1qgvxXuAhdeMiXWRfXb4gnimYLgPubDKE"}, {"n": "01_Monthly_Reporting_Step_by_Step.docx", "sub": "", "s": "What to do throughout the month and at month end to produce the counselor report.", "id": "1M--FLcdC-jTTZaZ4SdRTg3lhmkNYF6QV"}, {"n": "02_Counselor_Month_End_Checklist.docx", "sub": "", "s": "Checklist to complete before submitting the monthly report.", "id": "1IarYiFCsJQsvoiY15gdIXxW3swlW-YK8"}, {"n": "03_Corrections_and_Exception_Workflow.docx", "sub": "", "s": "How to report and fix errors with an audit trail; never overwrite silently.", "id": "1W23BqX7eciYKHp3UzRWJWBLBwcWf4hXG"}, {"n": "04_Reporting_Questions_and_Escalation.docx", "sub": "", "s": "Answers to common counting questions (repeat contacts, two counselors, declined follow-up) and when to ask a supervisor.", "id": "1QKQsZrPYivuy_Xfgzt5R4CrnDFi5Nl64"}, {"n": "05_Fictional_Reporting_Practice.docx", "sub": "", "s": "Practice exercise with fictional coded cases.", "id": "15H-ds8FZbp8Wi4WfxmCjXgtN_-KlJfu-"}, {"n": "Vietgroup_Folder_07_Monthly_Reporting_and_Accountability_Counselor_Training.pdf", "sub": "", "s": "Illustrated training on building the monthly report from coded Tracker 2 entries and getting supervisor verification.", "id": "1kkDMtzCfgYz1xZFnOp2yleAeZYOuwlBo"}, {"n": "05_Counselor_Monthly_Report_MASTER.xlsx", "sub": "06 Existing Approved System References", "s": "Monthly report workbook: paste coded Tracker 2 services and it builds the monthly summary (sample rows are fictional).", "id": "1bzYEmBwwtVV3gsSEl9Cu8E21j7P1VBt1"}, {"n": "Vietgroup_Counselor_Monthly_Reporting_SOP.pdf", "sub": "06 Existing Approved System References", "s": "Standard procedure for monthly documentation, reporting, supervisor verification and handoff to Theresa for PCCD reporting.", "id": "1AjaI8SyXF9_my3J9qg9cWpJHP-h4ElvD"}]}]</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ST=D.filter(s=>s.num!=='00');
+const SHORT={'01':'Start','02':'Train','03':'Policies','04':'Intake','05':'Document','06':'Urgent help','07':'Report'};
+let active=null;
+const svg=$('routeSvg');
+function drawRoute(){
+  const W=svg.clientWidth, vertical=W<560;
+  const box=$('route');
+  if(vertical){box.style.height=(ST.length*58+20)+'px'}else{box.style.height='150px'}
+  const H=box.clientHeight;
+  let s='';
+  const pts=ST.map((st,i)=>vertical?{x:34,y:30+i*58}:{x:40+i*((W-80)/(ST.length-1)),y:70});
+  s+=`<path d="M${pts.map(p=>p.x+','+p.y).join(' L')}" fill="none" stroke="var(--sl)" stroke-width="10" stroke-linecap="round"/>`;
+  pts.forEach((p,i)=>{
+    const st=ST[i], on=active===st.num;
+    const lab=vertical?`<text x="${p.x+30}" y="${p.y-2}" font-size="16" font-weight="600" fill="var(--ink)">${esc(SHORT[st.num])}</text><text x="${p.x+30}" y="${p.y+17}" font-size="13" fill="var(--mut)">${esc(st.name)}</text>`
+      :`<text x="${p.x}" y="${p.y+48}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">${esc(SHORT[st.num])}</text><text x="${p.x}" y="${p.y+68}" text-anchor="middle" font-size="13" fill="var(--mut)">${st.files.length} files</text>`;
+    s+=`<g class="st" tabindex="0" role="link" data-n="${st.num}" aria-label="Folder ${st.num}: ${esc(st.name)}"><circle class="ring" cx="${p.x}" cy="${p.y}" r="${on?22:19}" fill="var(--bg)" stroke="${on?'var(--red)':'var(--sl)'}" stroke-width="5"/><text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${on?'var(--red)':'var(--ink)'}">${Number(st.num)}</text>${lab}</g>`;
+  });
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(drawRoute);ro.observe(svg);
+svg.addEventListener('click',e=>{const g=e.target.closest('.st');if(g)go(g.dataset.n)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(g.dataset.n)}});
+function go(n){active=n;drawRoute();renderList();const el=$('f'+n);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});try{history.replaceState(null,'','#f'+n)}catch(_){location.hash='f'+n}}
+const url=id=>'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
+const furl=id=>'https://drive.google.com/drive/folders/'+encodeURIComponent(id);
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();let n=0;
+  const html=D.map(st=>{
+    const fs=st.files.filter(f=>!q||(f.n+' '+f.s+' '+f.sub).toLowerCase().includes(q));
+    n+=fs.length;
+    if(q&&!fs.length)return'';
+    const id=st.num==='00'?'f00':'f'+st.num;
+    return `<article class="stn ${active===st.num?'on':''}" id="${id}"><div class="badge">${st.num==='00'?'★':Number(st.num)}</div><div><h3>${esc(st.name)}</h3><p class="sum">${esc(st.summary)}</p>${st.folder?`<a class="flink" target="_blank" rel="noopener" href="${furl(st.folder)}">Open this folder in Drive</a>`:''}<ul class="files">${fs.map(f=>`<li>${f.id?`<a target="_blank" rel="noopener" href="${url(f.id)}">${esc(f.n)}</a>`:`<b>${esc(f.n)}</b>`}${f.sub?`<small>${esc(f.sub)}</small>`:''}<p>${esc(f.s)}</p></li>`).join('')}</ul></div></article>`}).join('');
+  $('list').innerHTML=html||'<p class="empty">No files match that search.</p>';
+  $('count').textContent=q?`${n} matching files`:`${n} files`;
+}
+$('q').addEventListener('input',renderList);
+const KEY='vg-counselor-start';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){}
+function prog(){const b=[...document.querySelectorAll('#steps input')];const d=b.filter(x=>x.checked).length;$('prog').textContent=`${d} of ${b.length} done`;b.forEach(x=>x.closest('li').classList.toggle('done',x.checked))}
+document.querySelectorAll('#steps input').forEach(b=>{b.checked=!!saved[b.id];b.addEventListener('change',()=>{saved[b.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(_){}prog()})});
+prog();
+const h=(location.hash||'').match(/^#f(0[1-7])$/);if(h)active=h[1];
+renderList();drawRoute();
+if(h){const el=$('f'+h[1]);if(el)requestAnimationFrame(()=>el.scrollIntoView())}
+}
+</script>
+</body>
+</html>
